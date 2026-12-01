@@ -70,6 +70,16 @@ The matrix rows come from [enterprise_architecture_matrix.md](enterprise_archite
 - Verifying: plain `msedge --headless --screenshot` often shows slide text or images blank because it captures before animations and image decode finish. Drive Edge over DevTools with real waits instead (SKILLS.md skill 7).
 - The **AI Engineering** tab (added 2026-11-22 at the user's request) has **no deck**. Its salaries are estimates from public 2026 salary guides (Salary.com, Payscale, Glassdoor-based reports, Indian AI salary surveys) and its market claim cites the WEF Future of Jobs Report 2025. Europe and GCC AI salaries are thinly sourced. The page says so in the salary note. Replace with deck figures if an AI deck arrives.
 
+## FDE MasterClass demo ([demos/fde-masterclass.html](demos/fde-masterclass.html))
+
+- Added 2026-11-27. Linked from the header Demo menu under a new "Programmes" label. Black and white theme (user's request).
+- Three sections: (1) a 10-slide animated slideshow (What is an FDE, what companies look for, how Tinitiate AI helps), (2) a 12-week timeline modelled on the layout at supervity.ai/fde-trainee-program (centre line, numbered nodes, alternating cards) using our own topics, (3) a Learning / Assignments / Projects dashboard. The user asked for the dashboard to describe what we offer, not to run real demos.
+- Files: [demos/assets/fde/fde.css](demos/assets/fde/fde.css), [fde.js](demos/assets/fde/fde.js) (all content lives in `PHASES`, `COURSES`, `ASSIGNMENTS`, `PROJECTS`; counts on the page are computed from them), [fde-ring.js](demos/assets/fde/fde-ring.js).
+- Slide background: LottieFiles "Twist Ring" by Sanjib Paul (Lottie Simple License), recoloured to greyscale with the cyan background and "Pale Cyan Solid" layers removed. It is a JS file (`window.FDE_RING`) so it loads from `file://`, played with `lottie_light` 5.12.2 from cdnjs and inverted with CSS on dark slides. Each slide's `data-ring="x,y,size,rotation,opacity"` moves the ring.
+- "What we offer" (`#fdeOffer`) has its own Full screen button (2026-11-27, user's request) and a key-concepts strip (`CONCEPTS` in `fde.js`): Harness, LLMs, APIs, MCP, RAG, Guardrails, Observability, Agentic Loops, Agentic Swarms, each with a Lucide icon and tech logos; clicking one filters the Learning tab to the courses that teach it. Headless Edge refuses real full screen, so verify it by copying the `:fullscreen` rules onto a test class.
+- `.fde` re-points `--font-sans` / `--font-mono` because `master-global-layout.css` forces them with `!important`.
+- The "Palantir popularised the title" line and the interview-loop slide are general industry knowledge, not from a company source.
+
 ## Home page hero (showcase slideshow)
 
 - The first element after the header is the **8-slide showcase** (`#about-academy`, "Tinitiate AI / MasterClass Academy"). It merged the old "Learn Right" deck and the old showcase on 2026-10-28; the Learn Right deck and its CSS/JS were removed.
