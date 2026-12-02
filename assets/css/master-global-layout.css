@@ -401,6 +401,13 @@ code, kbd, samp, pre {
   text-transform: uppercase;
   color: #fdba74;
 }
+a.placement-section-title {
+  display: block;
+  text-decoration: none;
+}
+a.placement-section-title:hover {
+  text-decoration: underline;
+}
 .master-dropdown-item.placement-item {
   gap: 10px;
   padding: 7px 10px;

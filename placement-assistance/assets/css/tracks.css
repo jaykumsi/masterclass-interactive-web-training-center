@@ -1,0 +1,217 @@
+/* =============================================================================
+   SOFT-SKILLS TRACKS: one colour + one shape language per track
+     Communication Skills  red     dotted circles   body.pa-track-comm
+     Job Readiness         yellow  hexagons         body.pa-track-job
+     Interview Prep        green   triangles        body.pa-track-int
+   The overview (body.trk-anim without a track) keeps the saffron theme.
+   Markup for the track bar, sidebar and canvas comes from tools/build_placement_tracks.py.
+   ============================================================================= */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+:root {
+  --trk-comm: #dc2626; --trk-comm-d: #991b1b; --trk-comm-l: #fee2e2;
+  --trk-job: #eab308;  --trk-job-d: #854d0e;  --trk-job-l: #fef9c3;
+  --trk-int: #16a34a;  --trk-int-d: #166534;  --trk-int-l: #dcfce7;
+  --trk-hex: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+  --trk-tri: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* ---------- palettes ---------- */
+body.pa-track-comm {
+  --pa-bg: #fff7f7; --pa-soft: #fee2e2; --pa-line: #fbd5d5;
+  --pa-saffron: #dc2626; --pa-saffron-d: #991b1b; --pa-gold: #f43f5e;
+  --trk-c: var(--trk-comm); --trk-cd: var(--trk-comm-d); --trk-cl: var(--trk-comm-l);
+  --trk-hero: linear-gradient(125deg, #450a0a 0%, #991b1b 38%, #dc2626 74%, #f43f5e 100%);
+  --trk-nav: linear-gradient(120deg, #3b0808 0%, #7f1d1d 40%, #b91c1c 76%, #e11d48 100%);
+  --trk-on: linear-gradient(90deg, #b91c1c, #e11d48); --trk-on-fg: #fff;
+  --trk-glow: rgba(220, 38, 38, .45);
+}
+body.pa-track-job {
+  --pa-bg: #fffdf0; --pa-soft: #fef9c3; --pa-line: #fde68a;
+  --pa-saffron: #ca8a04; --pa-saffron-d: #854d0e; --pa-gold: #eab308;
+  --trk-c: var(--trk-job); --trk-cd: var(--trk-job-d); --trk-cl: var(--trk-job-l);
+  --trk-hero: linear-gradient(125deg, #3b1d04 0%, #713f12 36%, #a16207 70%, #ca8a04 100%);
+  --trk-nav: linear-gradient(120deg, #2e1703 0%, #713f12 42%, #a16207 78%, #ca8a04 100%);
+  --trk-on: linear-gradient(90deg, #facc15, #fde047); --trk-on-fg: #422006;
+  --trk-glow: rgba(202, 138, 4, .5);
+}
+body.pa-track-int {
+  --pa-bg: #f5fdf7; --pa-soft: #dcfce7; --pa-line: #bbf7d0;
+  --pa-saffron: #16a34a; --pa-saffron-d: #166534; --pa-gold: #22c55e;
+  --trk-c: var(--trk-int); --trk-cd: var(--trk-int-d); --trk-cl: var(--trk-int-l);
+  --trk-hero: linear-gradient(125deg, #022c16 0%, #14532d 36%, #15803d 70%, #16a34a 100%);
+  --trk-nav: linear-gradient(120deg, #021f10 0%, #14532d 42%, #166534 78%, #15803d 100%);
+  --trk-on: linear-gradient(90deg, #15803d, #16a34a); --trk-on-fg: #fff;
+  --trk-glow: rgba(22, 163, 74, .45);
+}
+
+/* ---------- canvas background + frosted panels ---------- */
+.trk-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+body.trk-anim .pa-shell, body.trk-anim main.sc-wrap, body.trk-anim main.se-wrap, body.trk-anim .site-footer { position: relative; z-index: 1; }
+body.trk-anim .pa-section, body.trk-anim .pa-pager a, body.trk-anim .pa-phase-col {
+  background: rgba(255, 255, 255, .84); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+body.trk-anim .pa-side, body.trk-anim .pa-toc {
+  padding: 14px 10px; border-radius: 20px; background: rgba(255, 255, 255, .72); border: 1px solid var(--pa-line);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+
+/* ---------- header, hero, accents per track ---------- */
+body[class*="pa-track-"] .master-top-nav { background: var(--trk-nav); box-shadow: 0 4px 22px -2px var(--trk-glow); }
+body[class*="pa-track-"] .pa-hero { background: var(--trk-hero); box-shadow: 0 24px 50px -24px var(--trk-glow); }
+body[class*="pa-track-"] .pa-btn.light, body[class*="pa-track-"] .pa-chips span { color: var(--trk-cd); }
+body[class*="pa-track-"] .pa-hero p { color: rgba(255, 255, 255, .92); }
+body[class*="pa-track-"] .pa-tile:hover { box-shadow: 0 10px 22px -14px var(--trk-glow); }
+body[class*="pa-track-"] .pa-topic.on { background: var(--trk-on); color: var(--trk-on-fg); box-shadow: 0 6px 16px -6px var(--trk-glow); }
+body[class*="pa-track-"] .pa-topic.on .msr { color: var(--trk-on-fg); }
+body.pa-track-job .pa-steps li::before, body.pa-track-job .pa-phase-col h3 .n { color: #422006; }
+
+/* Communication: dotted circles everywhere */
+body.pa-track-comm .pa-hero {
+  background: radial-gradient(rgba(255, 255, 255, .17) 1.4px, transparent 1.6px) 0 0 / 18px 18px, var(--trk-hero);
+}
+body.pa-track-comm .pa-hero::before { border: 3px dotted rgba(255, 255, 255, .35); }
+body.pa-track-comm .pa-hero::after { border: 3px dotted rgba(255, 255, 255, .28); }
+body.pa-track-comm .pa-section-head .pa-ico, body.pa-track-comm .pa-hero-icon { border-radius: 50%; }
+body.pa-track-comm .pa-section-head .pa-ico { outline: 2px dotted var(--pa-saffron); outline-offset: 3px; }
+
+/* Job Readiness: hexagons */
+body.pa-track-job .pa-hero {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='72' viewBox='0 0 42 72'%3E%3Cpath d='M21 2 39 12.5v21L21 44 3 33.5v-21z' fill='none' stroke='%23fff' stroke-opacity='.11' stroke-width='1.4'/%3E%3C/svg%3E") 0 0 / 42px 72px, var(--trk-hero);
+}
+body.pa-track-job .pa-hero::before, body.pa-track-job .pa-hero::after {
+  border: 0; border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 3 91 26.5v47L50 97 9 73.5v-47z' fill='none' stroke='%23fde047' stroke-opacity='.45' stroke-width='1.6' stroke-dasharray='7 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body.pa-track-job .pa-section-head .pa-ico, body.pa-track-job .pa-hero-icon, body.pa-track-job .pa-tile .ic,
+body.pa-track-job .pa-steps li::before, body.pa-track-job .pa-phase-col h3 .n { clip-path: var(--trk-hex); border-radius: 0; }
+body.pa-track-job .pa-section-head .pa-ico { width: 48px; }
+
+/* Interview Prep: triangles */
+body.pa-track-int .pa-hero {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='42' viewBox='0 0 48 42'%3E%3Cpath d='M24 4 44 38H4z' fill='none' stroke='%23fff' stroke-opacity='.10' stroke-width='1.4'/%3E%3C/svg%3E") 0 0 / 48px 42px, var(--trk-hero);
+}
+body.pa-track-int .pa-hero::before, body.pa-track-int .pa-hero::after {
+  border: 0; border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6 95 84H5z' fill='none' stroke='%2386efac' stroke-opacity='.5' stroke-width='1.6' stroke-dasharray='7 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body.pa-track-int .pa-section-head .pa-ico {
+  clip-path: var(--trk-tri); border-radius: 0; width: 50px; height: 46px; place-items: end center; padding-bottom: 5px; box-sizing: border-box;
+}
+body.pa-track-int .pa-section-head .pa-ico .msr { font-size: 19px; }
+body.pa-track-int .pa-steps li::before { clip-path: var(--trk-tri); border-radius: 0; width: 32px; height: 28px; place-items: end center; padding-bottom: 2px; box-sizing: border-box; font-size: 12px; }
+
+/* ---------- shapes (sidebar heads, tabs) ---------- */
+.trk-shape { display: inline-block; width: 18px; height: 18px; flex-shrink: 0; }
+.trk-comm .trk-shape { border-radius: 50%; border: 3px dotted var(--trk-comm); animation: trk-spin 9s linear infinite; box-sizing: border-box; }
+.trk-job .trk-shape { clip-path: var(--trk-hex); background: var(--trk-job); animation: trk-breathe 2.8s ease-in-out infinite; }
+.trk-int .trk-shape { clip-path: var(--trk-tri); background: var(--trk-int); animation: trk-spin 7s linear infinite; }
+@keyframes trk-spin { to { transform: rotate(360deg); } }
+@keyframes trk-breathe { 50% { transform: scale(.78); opacity: .75; } }
+
+/* ---------- sidebar: grouped and colour-coded ---------- */
+.pa-phase.trk-head { padding-left: 6px; }
+.pa-phase.trk-head a { display: flex; align-items: center; gap: 8px; color: var(--pa-muted); text-decoration: none; }
+.pa-phase.trk-comm a:hover { color: var(--trk-comm-d); }
+.pa-phase.trk-job a:hover { color: var(--trk-job-d); }
+.pa-phase.trk-int a:hover { color: var(--trk-int-d); }
+.pa-phase.trk-head .trk-shape { width: 14px; height: 14px; }
+.pa-topic.trk-comm .msr { color: var(--trk-comm); }
+.pa-topic.trk-job .msr { color: #ca8a04; }
+.pa-topic.trk-int .msr { color: var(--trk-int); }
+
+/* ---------- track bar ---------- */
+.trk-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+.trk-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.trk-tab {
+  --c: var(--trk-comm); --cd: var(--trk-comm-d); --cl: var(--trk-comm-l);
+  position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px;
+  text-decoration: none; color: #1c1917; border: 2px solid transparent;
+  background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px -18px rgba(0, 0, 0, .5); transition: transform .25s var(--pa-ease), border-color .25s, box-shadow .25s;
+}
+.trk-tab.trk-job { --c: var(--trk-job); --cd: var(--trk-job-d); --cl: var(--trk-job-l); }
+.trk-tab.trk-int { --c: var(--trk-int); --cd: var(--trk-int-d); --cl: var(--trk-int-l); }
+.trk-tab:hover { transform: translateY(-3px); border-color: var(--c); box-shadow: 0 16px 30px -18px var(--c); }
+.trk-tab.on { border-color: var(--c); background: linear-gradient(135deg, var(--cl), rgba(255, 255, 255, .92)); box-shadow: 0 16px 30px -16px var(--c); }
+.trk-tab .trk-shape { width: 26px; height: 26px; }
+.trk-tab.trk-comm .trk-shape { border-width: 4px; }
+.trk-tab-txt { min-width: 0; }
+.trk-tab-txt b { display: block; font-size: 15px; line-height: 1.2; color: #1c1917; }
+.trk-tab-txt small { color: #57534e; font-size: 12px; font-weight: 600; }
+.trk-pct {
+  margin-left: auto; position: relative; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--c) calc(var(--p, 0) * 1%), rgba(0, 0, 0, .08) 0); transition: --p .6s;
+}
+.trk-pct::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #fff; }
+.trk-pct em { position: relative; font-style: normal; font-size: 11px; font-weight: 800; color: var(--cd); }
+
+.trk-steps {
+  list-style: none; margin: 0; padding: 6px; display: flex; flex-wrap: wrap; gap: 6px;
+  border-radius: 18px; border: 1px solid var(--pa-line); background: rgba(255, 255, 255, .8);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.trk-steps li { flex: 1 0 auto; }
+.trk-step {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 13px; white-space: nowrap;
+  text-decoration: none; color: var(--pa-text); font-size: 13px; font-weight: 700; transition: background-color .2s;
+}
+.trk-step:hover { background: var(--pa-soft); }
+.trk-step .n {
+  width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%;
+  font-size: 12px; font-weight: 800; background: var(--pa-soft); color: var(--pa-saffron-d);
+}
+.pa-track-job .trk-step .n { clip-path: var(--trk-hex); border-radius: 0; width: 26px; }
+.pa-track-int .trk-step .n { border-radius: 7px; }
+.trk-step.done .n { background: var(--pa-green); color: #fff; font-size: 0; }
+.trk-step.done .n::after { content: "\2713"; font-size: 13px; }
+.trk-step.on { background: var(--trk-on); color: var(--trk-on-fg); box-shadow: 0 8px 18px -10px var(--trk-glow); }
+.trk-step.on .n { background: rgba(255, 255, 255, .35); color: inherit; }
+
+/* ---------- overview roadmap: one column per track ---------- */
+.trk-roadmap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.trk-col { --c: var(--trk-comm); --cd: var(--trk-comm-d); --cl: var(--trk-comm-l); border-top: 5px solid var(--c); }
+.trk-col.trk-job { --c: var(--trk-job); --cd: var(--trk-job-d); --cl: var(--trk-job-l); }
+.trk-col.trk-int { --c: var(--trk-int); --cd: var(--trk-int-d); --cl: var(--trk-int-l); }
+.trk-col h3 .n { background: var(--c) !important; color: #fff; }
+.trk-col.trk-job h3 .n { color: #422006; clip-path: var(--trk-hex); border-radius: 0; }
+.trk-col.trk-int h3 .n { clip-path: var(--trk-tri); border-radius: 0; padding-top: 6px; box-sizing: border-box; }
+.trk-col .pa-tile .ic { background: var(--cl); color: var(--cd); }
+.trk-col .pa-tile:hover { border-color: var(--c); }
+.trk-open { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 9px 14px; border-radius: 12px;
+  text-decoration: none; font-weight: 800; font-size: 14px; color: var(--cd); background: var(--cl); transition: transform .2s; }
+.trk-open:hover { transform: translateX(4px); }
+
+/* ---------- Technical Spoken English keeps its dark glass look, tinted red ---------- */
+body.pa-track-comm.se-glass {
+  --pa-saffron: #f87171; --pa-saffron-d: #fca5a5; --pa-gold: #fb7185;
+  --se-accent: linear-gradient(135deg, #b91c1c, #e11d48); --se-ring: rgba(248, 113, 113, .3);
+}
+body.pa-track-comm.se-glass::before {
+  background:
+    radial-gradient(38% 34% at 14% 18%, rgba(239, 68, 68, .34), transparent 70%),
+    radial-gradient(34% 30% at 86% 14%, rgba(244, 63, 94, .30), transparent 70%),
+    radial-gradient(44% 40% at 72% 86%, rgba(185, 28, 28, .30), transparent 70%),
+    radial-gradient(36% 36% at 18% 88%, rgba(251, 113, 133, .22), transparent 70%);
+}
+body.pa-track-comm.se-glass .master-top-nav { background: rgba(60, 8, 8, .6); }
+body.pa-track-comm.se-glass .pa-hero { background: linear-gradient(135deg, rgba(239, 68, 68, .22), rgba(244, 63, 94, .12) 55%, rgba(255, 255, 255, .06)); }
+body.se-glass .trk-steps { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .16); }
+body.se-glass .trk-step { color: #f1f5f9; }
+body.se-glass .trk-step:hover { background: rgba(255, 255, 255, .1); }
+body.se-glass .trk-step .n { background: rgba(255, 255, 255, .14); color: #fff; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  body.trk-anim .pa-side { display: none; }
+  .trk-steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .trk-roadmap { grid-template-columns: minmax(0, 1fr); }
+  .trk-tabs { gap: 6px; }
+  .trk-tab { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; }
+  .trk-tab .trk-pct { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; }
+  .trk-tab .trk-pct::before { inset: 4px; }
+  .trk-tab .trk-pct em { font-size: 9px; }
+  .trk-tab-txt b { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trk-shape { animation: none !important; }
+}

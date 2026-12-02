@@ -61,6 +61,16 @@ The matrix rows come from [enterprise_architecture_matrix.md](enterprise_archite
   - The doc's FK example has 4 values for a 7-column table and would not fail, so it now names its columns.
   - "Change back" for the budget type restores `NUMERIC(7,2)`, not `NUMERIC(12,2)`. Added: UPDATE without WHERE, and a DELETE blocked by a foreign key.
 
+## Placement tracks (2026-12-01)
+
+- Placement is three "soft-skills" tracks, each in its own folder with its own colour and canvas background. The header's Placement dropdown has one section per track, and each section title links to that folder's index:
+  - [communication-skills/](communication-skills/index.html), **red**, dotted voice-ripple circles. The Communication Skills guide is the index. Also here: `communication-skill-prep.html` (Read-Aloud Coach), `technical-spoken-english.html` (keeps its dark glass theme, tinted red), `interview-talking-skills.html`, `group-discussion.html`, `confidence-mindset.html`.
+  - [job-readiness/](job-readiness/index.html), **yellow**, honeycomb of hexagons that lights up. A hub index plus 5 guides.
+  - [interview-prep/](interview-prep/index.html), **green**, low-poly triangle surface lit by the cursor. A hub index plus 7 guides.
+  - [placement-assistance/index.html](placement-assistance/index.html) is the overview for all three: saffron theme, with all three shapes drifting together. `placement-assistance/assets/` holds the shared CSS and JS.
+- **The track pages are partly generated.** [tools/build_placement_tracks.py](tools/build_placement_tracks.py) holds the `TRACKS` list (guide order, titles, icons). It writes each page's body track class, the `tracks.css`/`tracks.js` includes, the background canvas, the sidebar, the track bar (`<!-- TRACKBAR -->` markers), the pager, the hero kicker ("Track · Guide i of n"), the header badge, the overview roadmap and the `data-overall` keys. After adding or reordering a guide, edit `TRACKS` and re-run the script.
+- Track styles: [tracks.css](placement-assistance/assets/css/tracks.css). Animations and track-bar progress: [tracks.js](placement-assistance/assets/js/tracks.js). The animations respect reduced-motion and pause in hidden tabs. Action-plan localStorage keys (`pa-plan:<slug>`) never changed, so students' saved progress carries over.
+
 ## Job Placement Readiness page ([demos/job-placement-readiness.html](demos/job-placement-readiness.html))
 
 - Added 2026-11-22. Linked from the header Demo menu under "Career readiness".
