@@ -6,7 +6,7 @@
 /* ---- Stack switcher ---- */
 .de-stack-switch {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--de-cols, 6), minmax(0, 1fr));
   gap: 10px;
 }
 .de-stack-btn {

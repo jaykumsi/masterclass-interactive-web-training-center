@@ -422,8 +422,19 @@
     azsql: 'azure-sql', cosmos: 'azure-cosmos',
   };
 
-  const ORDER = ['oss', 'dbt', 'aws', 'snowflake', 'databricks', 'azure'];
-  let current = 'oss';
+  // Extra groups (AI frameworks, Full Stack, Governance platforms) from track-roadmaps-data.js
+  const EXT = window.TRACK_ROADMAPS_EXT || { tools: {}, logos: {}, roadmaps: {}, groups: {} };
+  Object.entries(EXT.tools).forEach(([k, v]) => { TOOLS[k] = T(v[0], v[1], v[2]); });
+  Object.assign(LOGOS, EXT.logos);
+  Object.assign(ROADMAPS, EXT.roadmaps);
+
+  const GROUPS = Object.assign({
+    de: { order: ['oss', 'dbt', 'aws', 'snowflake', 'databricks', 'azure'], rootId: 'de-roadmap-root', switchId: 'de-stack-switch', label: 'DATA ENGINEERING TRACK', cols: 6, def: 'oss' },
+  }, EXT.groups);
+  Object.entries(GROUPS).forEach(([g, cfg]) => cfg.order.forEach(k => { ROADMAPS[k].group = g; }));
+  const current = {};
+  Object.keys(GROUPS).forEach(g => { current[g] = GROUPS[g].def; });
+  let lastGroup = 'de';
 
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -452,7 +463,7 @@
           <ul class="step-bullets-list">${s.b.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
           <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap;">
             <a href="${s.href}" class="step-inspect-link" style="color:${s.c};"><span>Open Interactive Module</span><i data-lucide="arrow-up-right" style="width:13px;height:13px;"></i></a>
-            <button type="button" class="step-diag-inspect-btn" data-de-step="${idx}"><i data-lucide="network" style="width:13px;height:13px;"></i><span>View Architecture Diagram</span></button>
+            <button type="button" class="step-diag-inspect-btn" data-de-step="${idx}" data-de-group="${rm.group}"><i data-lucide="network" style="width:13px;height:13px;"></i><span>View Architecture Diagram</span></button>
           </div>
         </div>
         <div class="step-learn-box">
@@ -484,7 +495,7 @@
     return `<div class="roadmap-poster" style="--poster-accent:${rm.accent};">
       <div class="poster-header">
         <div>
-          <div class="poster-brand-eyebrow">TINITIATE AI • 2026 EDITION • DATA ENGINEERING TRACK ${ORDER.indexOf(key) + 1} OF ${ORDER.length}</div>
+          <div class="poster-brand-eyebrow">TINITIATE AI • 2026 EDITION • ${GROUPS[rm.group].label} ${GROUPS[rm.group].order.indexOf(key) + 1} OF ${GROUPS[rm.group].order.length}</div>
           <h2 class="poster-main-title">${esc(rm.title)}</h2>
           <div class="poster-subtitle-pill">${esc(rm.subtitle)}</div>
         </div>
@@ -546,8 +557,8 @@
     return out + '</svg>';
   }
 
-  function openStepDiagram(idx) {
-    const rm = ROADMAPS[current];
+  function openStepDiagram(idx, group) {
+    const rm = ROADMAPS[current[group || 'de']];
     const s = rm.steps[idx];
     const modal = document.getElementById('archDiagModal');
     if (!modal) return;
@@ -560,14 +571,18 @@
     if (window.lucide) window.lucide.createIcons();
   }
 
-  // ---- Stack switcher ----
-  function render(key) {
-    if (!ROADMAPS[key]) key = 'oss';
-    current = key;
-    const root = document.getElementById('de-roadmap-root');
+  // ---- Stack switchers (one per group) ----
+  function render(key, group) {
+    group = group || (ROADMAPS[key] && ROADMAPS[key].group) || 'de';
+    const cfg = GROUPS[group];
+    if (!ROADMAPS[key] || ROADMAPS[key].group !== group) key = cfg.def;
+    current[group] = key;
+    lastGroup = group;
+    const root = document.getElementById(cfg.rootId);
     if (!root) return;
     root.innerHTML = posterHtml(key);
-    document.querySelectorAll('.de-stack-btn').forEach(b => {
+    const bar = document.getElementById(cfg.switchId);
+    if (bar) bar.querySelectorAll('.de-stack-btn').forEach(b => {
       const on = b.dataset.stack === key;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', String(on));
@@ -575,10 +590,12 @@
     if (window.lucide) window.lucide.createIcons();
   }
 
-  function buildSwitcher() {
-    const bar = document.getElementById('de-stack-switch');
+  function buildSwitcher(group) {
+    const cfg = GROUPS[group];
+    const bar = document.getElementById(cfg.switchId);
     if (!bar) return;
-    bar.innerHTML = ORDER.map((k, i) => {
+    if (group !== 'de') bar.style.setProperty('--de-cols', cfg.cols);
+    bar.innerHTML = cfg.order.map((k, i) => {
       const rm = ROADMAPS[k];
       return `<button type="button" class="de-stack-btn" role="tab" data-stack="${k}" style="--stack-accent:${rm.accent};" aria-selected="false">
         <span class="de-stack-num">${String(i + 1).padStart(2, '0')}</span>
@@ -588,7 +605,7 @@
     }).join('');
     bar.addEventListener('click', e => {
       const b = e.target.closest('.de-stack-btn');
-      if (b) render(b.dataset.stack);
+      if (b) render(b.dataset.stack, group);
     });
   }
 
@@ -608,26 +625,30 @@
     return `<span class="tag-chip">${logo}${esc(tag)}</span>`;
   };
 
-  // Public: lets other links open a specific stack, e.g. selectDeRoadmap('aws')
+  // Public: lets other links open a specific roadmap, e.g. selectDeRoadmap('aws') or selectDeRoadmap('langgraph')
+  const TAB_OF = { de: 'de', aif: 'aif', fs: 'fs', govp: 'govp' };
   window.selectDeRoadmap = function (key) {
-    if (typeof window.selectRoadmapTab === 'function') window.selectRoadmapTab('de');
-    render(key);
+    const rm = ROADMAPS[key];
+    if (!rm) return;
+    if (typeof window.selectRoadmapTab === 'function') window.selectRoadmapTab(TAB_OF[rm.group]);
+    render(key, rm.group);
     const sec = document.getElementById('flagship-roadmaps');
     if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   document.addEventListener('DOMContentLoaded', () => {
-    buildSwitcher();
+    Object.keys(GROUPS).forEach(g => { buildSwitcher(g); render(GROUPS[g].def, g); });
     const m = location.hash.match(/de-roadmap=(\w+)/);
-    render(m ? m[1] : 'oss');
-    if (m && typeof window.selectRoadmapTab === 'function') {
-      window.selectRoadmapTab('de');
+    if (m && ROADMAPS[m[1]]) {
+      const rm = ROADMAPS[m[1]];
+      render(m[1], rm.group);
+      if (typeof window.selectRoadmapTab === 'function') window.selectRoadmapTab(TAB_OF[rm.group]);
       const sec = document.getElementById('flagship-roadmaps');
       if (sec) sec.scrollIntoView({ block: 'start' });
     }
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-de-step]');
-      if (b) openStepDiagram(+b.dataset.deStep);
+      if (b) openStepDiagram(+b.dataset.deStep, b.dataset.deGroup);
     });
   });
 })();
